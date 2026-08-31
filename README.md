@@ -1,187 +1,190 @@
-# sound：R12 复杂场景语音命令识别
+# XH-202615 目标说话人语音命令识别系统
 
-本项目是 XH-202615 语音命令识别系统的代码仓库。系统不是单一 ASR 模型，而是由
-ASR 候选生成、目标人物语音判断、时序特征、候选路由和拒识门控组成的整体链路。
+> **谛听智控** —— 复杂场景下「是不是主人在说、说了什么、该不该回答」的整体决策系统。
 
-## 1. 总体架构
+这是 XH-202615（复杂场景语音命令识别）竞赛的代码仓库。系统不是单一的 ASR 模型，而是一条完整的 **目标说话人验证 → 多路识别 → 拒识决策** 链路：先判断音频中是否是目标人物（「主人」）在说话，再用多路 ASR 候选识别命令文本，最后依据置信度决定「接受该文本」还是「拒识（输出空串）」。
 
-```text
-原始 Dataset-A 音频
-        │
-        ├── 按 group 划分 train / validation / internal_test
-        │       └── 只有 train 允许做增强
-        │
-        ├── 多路 ASR
-        │       ├── primary ASR
-        │       └── energy ASR
-        │
-        ├── 目标人物语音链路
-        │       ├── pVAD：判断目标人物是否在说话
-        │       └── TSE：提取目标人物语音并计算 speaker/presence 特征
-        │
-        ├── R3 temporal head
-        │       └── 根据音频时序特征产生辅助预测
-        │
-        ├── canonical_input.jsonl
-        │       └── 统一保存每条样本的多路文本和音频特征
-        │
-        ├── train：训练门控、路由和文本 presence 模型
-        ├── validation：选择模型、候选组合和阈值
-        └── internal_test：选择冻结后只评估一次
-```
+## 1. 任务与评分
 
-最终输出不是简单的 ASR 文本，而是：
+- **输入**：一条唤醒音频（目标说话人 enrollment）+ 一条命令音频（可能带背景噪声、混响、他人干扰与重叠语音）。
+- **输出**：识别出的命令文本；若判定命令并非目标人物所说，输出空串表示拒识。
+
+评测指标：
 
 ```text
-目标人物判断
-    → 候选 ASR 选择
-    → 文本 presence / 路由
-    → CER 与拒识决策
-    → Overall
+Overall = ((1 - CER) + RR) / 2
 ```
 
-项目中的 Overall 由识别质量和拒识质量共同决定，不能只看 ASR 的训练 loss。
+- **CER**（Character Error Rate）：识别质量；正样本被误拒同样计入 deletion 错误。
+- **RR**（Rejection Rate）：对负样本的正确拒识率。
+- 最终评分权重：CER 40% + RR 40% + 效率 20%。
 
-## 2. 数据划分与防止泄漏
-
-Dataset-A 必须先按 group 划分：
+## 2. 系统架构
 
 ```text
-Dataset-A train groups       → 训练 ASR/路由/门控
-Dataset-A validation groups  → 选择模型和阈值
-Dataset-A held-out test      → 选择冻结后只评估一次
+命令音频 + 唤醒音频(enrollment)
+        │
+        ├── 目标人物语音证据
+        │       ├── pVAD（FireRedChat）：目标人物是否正在说话
+        │       └── 声纹验证（WeSpeaker / ECAPA）：说话人相似度
+        │
+        ├── 多路 ASR 候选
+        │       ├── primary    ：SeacoParaformer 主路
+        │       ├── energy     ：assistant-hotword 增强路
+        │       ├── tse        ：目标语音提取后的识别
+        │       ├── r3         ：R3 时序头辅助预测
+        │       ├── sensevoice ：SenseVoice 候选
+        │       └── whisper    ：Whisper large-v3-turbo（选择性覆盖）
+        │
+        └── 决策栈
+                ├── gate   ：接受 / 拒识（target_present + 校准）
+                └── router ：在多路候选中选择最佳文本
+                        ↓
+                 最终文本 / 空串（拒识）
 ```
 
-数据增强只作用于 train-role 的原始样本。validation 和 internal_test 必须保持原始
-音频和原始 ID，不能用于训练、阈值调整或增强策略选择。
+系统把问题拆成三个可独立优化的决策：
 
-仓库不包含 Dataset-A 音频、private labels、groups 文件和内部测试标签。它们必须由
-数据拥有者在本地提供。
+1. **Presence（该不该接受）** —— 由 pVAD、声纹验证与 gate 决定；
+2. **Routing（接受后哪一路文本最好）** —— 由多路候选 router 决定；
+3. **Compute（这条样本值得跑多少计算）** —— 只有困难/灰区样本才触发 TSE、增强、Whisper 等高成本支路。
 
-## 3. 代码目录
+最终输出并非简单的 ASR 文本，而是：**目标人物判断 → 候选选择 → 文本 presence/路由 → CER 与拒识决策 → Overall**。
 
-### `xh202615/`
+## 3. 代码结构
 
-核心 Python 模块：
+| 目录 | 说明 |
+|---|---|
+| `xh202615/` | 核心决策栈（Python 包）：数据契约、pVAD、声纹、TSE、R3 时序头、gate、router、评估与导出 |
+| `scripts/` | 170+ 可执行流程脚本：ASR、声纹、增强、评估、提交、环境医生等 |
+| `configs/` | JSON/YAML 配置：V0–V4 版本、R 系列实验、公开数据/声纹方案 |
+| `tests/` | pytest 测试套件（111 个文件 / 1000+ 用例），覆盖数据契约、增强边界、路由、门控、评估与提交校验 |
+| `docs/` | 设计、实验、执行与冻结文档 |
+| `submission/` | 竞赛提交镜像（Dockerfile + `run_test.py` + 离线依赖） |
 
-- `data.py`：Dataset-A 样本读取和数据契约
-- `r12_training_bootstrap.py`：生成 group split、train-only 增强规划和训练清单
-- `r12_dataa_augmentation.py`：构建只含 train 增强样本的派生数据集
-- `r12_dataa_canonical.py`：把多路 ASR 和音频特征合成为 canonical 输入
-- `r12_calibrated_gate.py`：训练和冻结门控选择
-- `r12_candidate_router.py`：在多路 ASR 候选之间做路由
-- `r12_text_presence.py`：文本 presence 特征和预测
-- `r11_pvad_oracle.py`：pVAD 特征和目标人物语音证据
-- `temporal_head.py` / `temporal_training.py`：R3 temporal head
-- `tse_presence.py` / `target_extractor.py`：TSE 和目标人物语音特征
-- `evaluation.py` / `metrics.py`：CER、RR、Overall 和评估契约
-- `text.py`：ASR 文本清洗和评估归一化
+## 4. 快速开始
 
-### `scripts/`
+### 4.1 环境
 
-可执行流程脚本：
-
-- `r12_bootstrap_training.py`：从原始 Dataset-A 生成训练准备包
-- `r12_dataa_augment_audio.py`：执行 train-only 音频增强
-- `r12_asr_train.py`：Paraformer 训练和 smoke 配置检查
-- `run_funasr_asr.py`：运行 FunASR/Paraformer ASR
-- `run_temporal_head_inference.py`：R3 temporal head 推理
-- `run_tse_inference.py`：TSE 推理和增强音频生成
-- `r12_dataa_rebuild_features.py`：校验并构建 canonical 输入
-- `r12_dataa_internal_eval.py`：执行 validation selection 和一次性 internal evaluation
-- `select_best_asr_candidate.py`：融合多路 ASR 候选
-- `validate_competition_submission.py`：提交文件契约检查
-
-### `tests/`
-
-覆盖数据契约、group split、增强边界、pVAD、ASR smoke、TSE、路由、门控、评估和
-提交验证。提交前建议运行：
-
-```powershell
-.venv\Scripts\python.exe -m pytest -q
-```
-
-## 4. ASR 模型说明
-
-默认 ASR 链路使用 FunASR Paraformer/SeacoParaformer 配置。运行本地训练 checkpoint
-时，使用 `--init-param` 将 checkpoint 加载到对应的本地模型配置中：
-
-```powershell
-.venv\Scripts\python.exe scripts\run_funasr_asr.py `
-  --dataset-root datasetA\datasetA `
-  --splits pos,neg `
-  --model <local-seaco-paraformer-directory> `
-  --init-param <local-checkpoint.pt> `
-  --device cpu `
-  --vad-model none `
-  --punc-model none
-```
-
-`--init-param` 只加载 checkpoint 参数，不包含模型配置和 tokenizer。模型目录中的
-`config.yaml`、`tokens.json`、frontend 和训练时配置必须与 checkpoint 保持一致。
-
-仓库不上传模型权重。当前验证过的 `model.pt.ep150` 并不是主链路推荐模型；是否使用
-某个 checkpoint 必须由 validation CER/Overall 选择，不能因为 epoch 数最大就直接采用。
-
-ASR 文本智能清洗是显式 opt-in：
-
-```powershell
---smart-cleanup
-```
-
-默认关闭，以避免清洗规则改变路由器的拒识行为。任何清洗策略都必须在 validation
-上验证后才能进入正式链路。
-
-## 5. 从原始 Dataset-A 开始准备训练
-
-准备本地目录：
-
-```text
-datasetA\datasetA\pos\*.wav
-datasetA\datasetA\neg\*.wav
-```
-
-并提供不上传到 GitHub 的 private 文件：
-
-```text
-<run-root>\private\labels.json
-<run-root>\private\groups.json
-```
-
-执行训练准备：
-
-```powershell
-.venv\Scripts\python.exe scripts\r12_bootstrap_training.py `
-  --dataset-root datasetA\datasetA `
-  --labels <run-root>\private\labels.json `
-  --groups <run-root>\private\groups.json `
-  --output-root output\r12_bootstrap_v1
-```
-
-该步骤会生成冻结 split、train-only augmentation 规划、ASR manifest、hotword 输入和
-训练审计信息。它不会上传音频、标签或权重。
-
-## 6. 完整评估原则
-
-正式评估必须遵循以下顺序：
-
-1. 从原始音频重新生成 ASR、pVAD、R3、TSE 和 canonical 特征。
-2. 检查行数、ID 覆盖、source digest 和特征来源。
-3. 只用 train labels 训练门控/路由模型。
-4. 只用 validation labels 选择模型和阈值，并写入冻结 selection artifact。
-5. 验证 selection provenance 和 digest。
-6. 调用 `evaluate` 一次，读取 internal_test labels 一次。
-7. 不根据 internal_test 结果调阈值、重训或重跑评估。
-
-`Dataset-A internal_test` 是 group-disjoint 的内部结果，不等同于独立盲测证据。
-
-## 7. 环境安装
+比赛可复现环境为 Windows（`.venv`，CUDA 12.1）：
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -r requirements-runtime-windows.txt
-.venv\Scripts\python -m pytest -q
 ```
 
-模型、数据集、生成音频、缓存、评估输出和私有标签均由 `.gitignore` 排除。请不要把
-数据集、权重、访问令牌或 internal-test 标签提交到 GitHub。
+本地 macOS（CPU/MPS）开发使用：
+
+```bash
+python -m venv .venv-mac
+.venv-mac/bin/pip install -r requirements-runtime-macos.txt
+```
+
+### 4.2 运行测试
+
+```bash
+python -m pytest -q
+```
+
+（`pytest.ini` 已排除 `dataset/`、`output/`、`.venv*` 等本地目录。）
+
+### 4.3 推理与评估
+
+准备好本地 Dataset-A 音频与 ASR/声纹产物后，运行管线：
+
+```bash
+python -m xh202615.run_inference \
+  --dataset-root datasetA/datasetA \
+  --splits pos,neg \
+  --config configs/v4_balanced_058.json \
+  --asr-map output/asr/v4_auto_energy_robust_merged.jsonl \
+  --speaker-scores output/speaker/wespeaker_scores_full.csv \
+  --output output/predictions/v4_auto_energy_robust_full.jsonl
+
+python -m xh202615.evaluate_predictions \
+  --dataset-root datasetA/datasetA \
+  --splits pos,neg \
+  --predictions output/predictions/v4_auto_energy_robust_full.jsonl \
+  --output output/metrics/v4_auto_energy_robust_full_metrics.json
+```
+
+更完整的 V4 鲁棒性工作流（选择增强候选 → 增强 → 双路 ASR 融合 → 阈值扫描 → 多候选融合）见 `docs/V4_ROBUSTNESS_WORKFLOW.md`。
+
+## 5. 生成比赛提交
+
+```bash
+python scripts/make_submission.py \
+  --predictions output/predictions/v4_auto_energy_robust_full.jsonl \
+  --dataset-root datasetA/datasetA \
+  --splits pos,neg \
+  --format competition_json \
+  --id-source command_audio_name \
+  --duration 338.0 \
+  --output output/submissions/v4_stable_submission.json
+```
+
+提交前用校验器检查（`--official` 要求真实运行时长，不接受 replay 时长）：
+
+```bash
+python scripts/validate_competition_submission.py \
+  --submission path/to/submission.json \
+  --dataset-root datasetA \
+  --trace path/to/real_trace.json --official
+```
+
+## 6. 提交镜像（submission/）
+
+`submission/` 是面向评测框架的离线镜像，加载 `run_test.py` 的 `load_model()` / `infer_model()` 两个接口，逐条返回识别文本，**空串 = 拒识**：
+
+```bash
+bash demo_run_test.sh <data-root> <test.json> <result 输出路径>
+# 或
+python3 run_test.py --data-root <data-root> --test-json <test.json> \
+                    --model-path /workspace/model --device cuda:0 -o result.json
+```
+
+输出格式：
+
+```json
+{"result": {"results": [{"id": "<test id>", "content": "<识别文本|空串>"}]}}
+```
+
+全程离线（`HF_HUB_OFFLINE=1`）；目标人 enrollment 在运行时从每条样本的唤醒音频现算，不依赖训练集缓存。
+
+## 7. 数据与防泄漏
+
+- 仓库**不包含**：Dataset-A/B 音频、私有标签、group 文件、模型权重、缓存与 `output/` 产物（由 `.gitignore` 排除）。
+- Dataset-A/B 只作评测与格式核查，**不进入**训练、微调、阈值拟合、校准器训练或命令模板学习。
+- 公开数据（AISHELL-1/2/3/4、CN-Celeb、HI-MIA、MAGICDATA、DNS/RIRS_NOISES、WenetSpeech 等）仅用于 ASR / 声纹 / 增强，且须 speaker-disjoint 划分。清单见 `docs/public-data-inventory.md`。
+- `internal_test` 只在全部选择冻结后评估一次，不得用作调参集。
+
+## 8. 实验与主线状态
+
+系统按版本与 R 系列实验迭代：V0 ASR-only → V1 声纹保守拒识 → V2 动态路由+TSE → V3 BSS 消融 → V4 鲁棒性工作流 → R12 训练发布 → R14 五路路由 → R15 Whisper 选择性覆盖 → 后续公开数据/声纹扩展。
+
+关键纪律：
+
+- **RR 双地板**：raw RR ≥ 0.95 且 bootstrap RR p05 ≥ 0.93，永不放松；
+- **一次实验只改一个主要变量**；
+- **不用 Dataset-A/B 标签训练 ASR 本体**；
+- 所有实验结果落盘，验收只认可复现的 validation 指标。
+
+历史与当前主线的具体结论、冻结边界与回退版本，分别见 `R14_Overall突破与后续修改实施说明.md`、`docs/r15/next-steps.md`、`docs/himia-v3-freeze.md` 等文档。
+
+## 9. 目录总览
+
+```text
+midea_sound/
+├── xh202615/                 # 核心决策栈（Python 包）
+├── scripts/                  # 流程脚本
+├── configs/                  # 版本与实验配置
+├── tests/                    # pytest 测试套件
+├── docs/                     # 设计与执行文档
+├── submission/               # 竞赛提交镜像
+├── README.md
+├── README_SOLO_BASELINE.md
+├── R14_Overall突破与后续修改实施说明.md
+├── requirements-runtime-windows.txt
+├── requirements-runtime-macos.txt
+└── pytest.ini
+```
