@@ -1,0 +1,20 @@
+{
+  "schema_version": "magicdata_sv_holdout_v1",
+  "magicdata_manifest": "data/manifests/magicdata_manifest.csv",
+  "rirs_manifest": "data/manifests/rirs_manifest.csv",
+  "pairs_manifest": "data/manifests/magicdata_sv_pairs_v1.csv",
+  "conditions_manifest": "data/manifests/magicdata_sv_conditions_v1.csv",
+  "summary": "data/manifests/magicdata_sv_holdout_v1.json",
+  "enroll_per_speaker": 5,
+  "tests_per_speaker_per_label": 20,
+  "conditions": [
+    "clean",
+    "real_rir",
+    "simulated_rir",
+    "noise_10db",
+    "noise_5db",
+    "real_rir_noise_5db"
+  ],
+  "selection_salt": "magicdata_sv_holdout_v1_locked_2026_08_31",
+  "status": "LOCKED_BEFORE_SV_SCORING"
+}

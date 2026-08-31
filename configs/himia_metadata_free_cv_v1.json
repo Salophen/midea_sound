@@ -1,0 +1,21 @@
+{
+  "schema_version": "himia_metadata_free_cv_v1",
+  "hi_mia_dev_audio": "data/raw_public/hi_mia/dev/SPEECHDATA/wav",
+  "source_embedding_shards": "output/public_himia_sv_robust_v2/dev_embedding_shards",
+  "output_dir": "output/himia_metadata_free_cv_v1",
+  "model_name": "chinese",
+  "device": "cpu",
+  "folds": 5,
+  "enroll_per_speaker": 5,
+  "tests_per_speaker_mic_point": 8,
+  "mics": [
+    "00", "01", "02", "03", "04", "05", "06", "07",
+    "08", "09", "10", "11", "12", "13", "14", "15"
+  ],
+  "points": ["2", "5", "6"],
+  "cohort_top_k": 10,
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "selection_salt": "himia_metadata_free_cv_v1_speaker_disjoint"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "himia_sv_targeted_envelope_v3",
+  "source_robust_run": "output/public_himia_sv_robust_v2",
+  "baseline_run": "output/public_himia_sv_full_multimic_v1",
+  "output_dir": "output/public_himia_sv_targeted_envelope_v3",
+  "target_protocol": "trials_mic",
+  "target_mics": ["04", "15"],
+  "test_points": ["2", "5", "6"],
+  "target_selection_source": "public_himia_sv_full_multimic_v1 worst-group analysis",
+  "promotion_requires_fresh_holdout": true
+}

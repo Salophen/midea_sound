@@ -1,0 +1,35 @@
+{
+  "schema_version": "r103_constrained_domain_lm_v1",
+  "policy": {
+    "network_downloads": "forbidden",
+    "sealed_validation_usage": "forbidden",
+    "acceptance_policy": "identical_to_r93a",
+    "real_label_usage": "nested_oof_selection_only",
+    "language_model_supervision": "consumed_synthetic_plus_train_fold_unlabeled_consensus"
+  },
+  "families": {
+    "base": ["r3", "primary", "energy", "tse"],
+    "qwen": ["qwen_hot", "qwen_nohot", "qwen_cap25"],
+    "funasr": ["funasr_hot50", "funasr_cap25"],
+    "whisper": ["whisper", "whisper_corrected"],
+    "sensevoice": ["sensevoice"],
+    "firered": ["firered"]
+  },
+  "candidate_cap": 64,
+  "unlabeled_consensus_families_min": 3,
+  "search": {
+    "ngram_orders": [2, 3],
+    "synthetic_weights": [1, 2],
+    "agreement_bonuses": [0.0, 0.25],
+    "distance_penalties": [0.0, 0.25],
+    "score_margins": [0.0, 0.1],
+    "max_edit_ratios": [0.15, 0.25]
+  },
+  "adoption_gates": {
+    "overall_strictly_above_r93a": true,
+    "rr_min": 0.94,
+    "group_bootstrap_net_gain_p05_min_exclusive": 0,
+    "nonnegative_outer_folds_min": 4,
+    "harmful_not_above_helpful": true
+  }
+}

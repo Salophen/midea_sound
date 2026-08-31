@@ -1,0 +1,83 @@
+{
+  "schema_version": "r97_public_asr_plan_v1",
+  "run_id": "r97_public_asr_v1",
+  "seed": 20260831,
+  "policy": {
+    "training_scope": "public_and_independent_only",
+    "dataset_a_b_usage": "evaluation_only",
+    "sealed_validation_usage": "forbidden",
+    "speaker_disjoint": true,
+    "command_template_disjoint": true,
+    "augmentation_parent_disjoint": true,
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  "allowed_datasets": [
+    "aishell_1",
+    "aishell_2",
+    "magicdata_mandarin",
+    "wenetspeech",
+    "hi_mia",
+    "aishell_dmash",
+    "independent_command_real",
+    "independent_command_synthetic"
+  ],
+  "forbidden_source_fragments": [
+    "dataset/dataseta",
+    "dataset/datasetb",
+    "internal_test",
+    "held_out",
+    "r92_r89_frozen_validation_one_shot"
+  ],
+  "split_ratios": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+  },
+  "sampling_repeats": {
+    "general": 1,
+    "command": 2,
+    "hard": 2
+  },
+  "training_matrix": {
+    "M0": {
+      "train": false,
+      "description": "frozen base model"
+    },
+    "M1": {
+      "train": true,
+      "mode": "lora",
+      "sampling_classes": ["general"]
+    },
+    "M2": {
+      "train": true,
+      "mode": "lora",
+      "sampling_classes": ["general", "command"]
+    },
+    "M3": {
+      "train": true,
+      "mode": "lora",
+      "sampling_classes": ["general", "command", "hard"]
+    }
+  },
+  "pilot": {
+    "seeds": [20260831],
+    "learning_rates": [0.0001, 0.0003],
+    "max_epochs": 10,
+    "early_stopping_patience": 2,
+    "batch_size": 1,
+    "accum_grad": 8,
+    "warmup_steps": 2000
+  },
+  "promotion_gates": {
+    "public_cer_relative_reduction_min": 0.03,
+    "short_command_cer_relative_reduction_min": 0.05,
+    "minimal_pair_accuracy_gain_min": 0.03,
+    "long_command_cer_relative_regression_max": 0.02,
+    "incremental_oracle_saved_chars_min": 50,
+    "oracle_group_bootstrap_p05_min_exclusive": 0,
+    "outer_fold_rr_min": 0.94,
+    "development_overall_gain_min": 0.003,
+    "blind_overall_gain_min": 0.005
+  }
+}

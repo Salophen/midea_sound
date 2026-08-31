@@ -1,0 +1,11 @@
+{
+  "schema_version": "magicdata_rirs_asr_pilot_v1",
+  "magicdata_manifest": "data/manifests/magicdata_manifest.csv",
+  "rirs_manifest": "data/manifests/rirs_manifest.csv",
+  "model_dir": "dataset/asr_seaco_paraformer",
+  "synthetic_root": "data/synthetic/magicdata_rirs_pilot_v2_5db",
+  "pilot_manifest": "data/manifests/magicdata_rirs_pilot_v2_5db.jsonl",
+  "output_dir": "output/public_magicdata_rirs_v2_5db",
+  "per_speaker": 10,
+  "snr_db": 5.0
+}

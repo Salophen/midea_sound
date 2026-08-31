@@ -1,0 +1,33 @@
+{
+  "schema_version": "r100_lightweight_provenance_selector_v1",
+  "policy": {
+    "network_downloads": "forbidden",
+    "sealed_validation_usage": "forbidden",
+    "acceptance_policy": "identical_to_r93a",
+    "candidate_model": "r97_l0b_v2_frozen"
+  },
+  "protocol": {
+    "outer_folds": 5,
+    "inner_folds": 4,
+    "candidate_cap": 64,
+    "feature_families": [
+      "candidate_text_shape",
+      "channel_rule_support",
+      "channel_context_hit",
+      "candidate_origin_source",
+      "cross_source_generation_count",
+      "existing_oof_selector_scores"
+    ],
+    "model_configs": [
+      {"min_samples_leaf": 8, "max_features": 0.7},
+      {"min_samples_leaf": 16, "max_features": 0.7},
+      {"min_samples_leaf": 24, "max_features": 1.0}
+    ],
+    "thresholds": [0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+  },
+  "adoption_gates": {
+    "overall_strictly_above_r93a": true,
+    "rr_min": 0.94,
+    "group_bootstrap_net_gain_p05_min_exclusive": 0
+  }
+}

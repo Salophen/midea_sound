@@ -1,0 +1,46 @@
+{
+  "schema_version": "sv_generalization_dev_v1",
+  "magicdata_manifest": "data/manifests/magicdata_manifest.csv",
+  "base_pairs_manifest": "data/manifests/magicdata_sv_pairs_v1.csv",
+  "domain_manifest": "data/manifests/magicdata_sv_domain_conditions_v1.csv",
+  "source_embedding_shards": "output/magicdata_sv_external_eval_v1/embedding_shards",
+  "output_dir": "output/sv_generalization_dev_v1",
+  "model_name": "chinese",
+  "device": "cpu",
+  "enrollment_count": 10,
+  "selection_salt": "sv_generalization_dev_v1_session_diverse_locked_20260831",
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "calibration_split": "public_train",
+  "selection_split": "public_validation",
+  "audit_split": "public_test",
+  "conditions": [
+    "clean",
+    "noise_10db",
+    "noise_5db",
+    "real_rir",
+    "real_rir_noise_5db",
+    "simulated_rir"
+  ],
+  "enrollment_candidates": [
+    "frozen5_mean",
+    "diverse5_mean",
+    "diverse10_mean",
+    "diverse10_trimmed",
+    "diverse10_session_balanced"
+  ],
+  "normalization_candidates": [
+    "raw",
+    "cohort_max_margin",
+    "cohort_top3_residual"
+  ],
+  "policy": {
+    "development_only": true,
+    "public_test_not_used_for_selection": true,
+    "fresh_holdout_used": false,
+    "speaker_encoder_frozen": true,
+    "adaptive_snorm_repeated": false,
+    "datasetA_used": false
+  }
+}

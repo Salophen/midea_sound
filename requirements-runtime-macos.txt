@@ -1,0 +1,24 @@
+# macOS arm64 CPU runtime (adapts requirements-runtime-windows.txt)
+# torch wheels for macOS are unified CPU+MPS builds; no extra index-url needed.
+torch==2.4.1
+torchaudio==2.4.1
+funasr==1.4.1
+openai-whisper==20250625
+modelscope==1.39.1
+transformers==4.46.3
+numpy==1.26.4
+scipy>=1.13,<1.18
+scikit-learn>=1.5
+librosa==0.11.0
+soundfile
+huggingface_hub
+accelerate
+peft
+# speaker embedding encoder used by TSE / temporal head inference
+git+https://github.com/wenet-e2e/wespeaker.git
+# FireRedChat pVAD (ONNX + ECAPA enrollment) feature cache
+onnxruntime
+speechbrain==1.0.3
+hyperpyyaml
+# dev/test
+pytest

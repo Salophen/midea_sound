@@ -1,0 +1,14 @@
+{
+  "schema_version": "himia_sv_pilot_v1",
+  "hi_mia_root": "data/raw_public/hi_mia",
+  "model_name": "chinese",
+  "device": "cpu",
+  "dev_tests_per_speaker": 24,
+  "test_protocols": [
+    "trials_mic",
+    "trials_1m"
+  ],
+  "test_pairs_per_label_per_protocol": 500,
+  "wildcard_mic": "01",
+  "max_confident_error": 0.01
+}

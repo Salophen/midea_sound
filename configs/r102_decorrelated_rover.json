@@ -1,0 +1,31 @@
+{
+  "schema_version": "r102_decorrelated_rover_v1",
+  "policy": {
+    "network_downloads": "forbidden",
+    "sealed_validation_usage": "forbidden",
+    "acceptance_policy": "identical_to_r93a",
+    "input_candidates": "r94_fold_safe_bundle"
+  },
+  "families": {
+    "base": ["r3", "primary", "energy", "tse"],
+    "qwen": ["qwen_hot", "qwen_nohot", "qwen_cap25"],
+    "funasr": ["funasr_hot50", "funasr_cap25"],
+    "whisper": ["whisper", "whisper_corrected"],
+    "sensevoice": ["sensevoice"],
+    "firered": ["firered"]
+  },
+  "search": {
+    "weight_modes": ["equal", "inverse_cer"],
+    "anchor_weights": [1.0, 1.5, 2.0],
+    "min_vote_margins": [0.1, 0.2],
+    "max_edit_ratios": [0.15, 0.25],
+    "min_independent_families": 3
+  },
+  "adoption_gates": {
+    "overall_strictly_above_r93a": true,
+    "rr_min": 0.94,
+    "group_bootstrap_net_gain_p05_min_exclusive": 0,
+    "nonnegative_outer_folds_min": 4,
+    "harmful_not_above_helpful": true
+  }
+}

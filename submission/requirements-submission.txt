@@ -1,0 +1,22 @@
+# XH-202615 提交镜像内依赖（Linux/CUDA≤12.4，构建期一次性安装）
+# 与本仓库 requirements-runtime-macos.txt 同源，平台差异点：
+#   torch 官方 cu121 wheel（≤12.4 兼容）；onnxruntime-gpu 可用回 CPU 版亦可。
+torch==2.4.1+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+torchaudio==2.4.1+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+funasr==1.4.1
+openai-whisper==20250625
+modelscope==1.39.1
+transformers==4.46.3
+numpy==1.26.4
+scipy>=1.13,<1.18
+scikit-learn>=1.5
+librosa==0.11.0
+soundfile
+huggingface_hub
+accelerate
+peft
+onnxruntime-gpu==1.19.2 ; platform_machine=="x86_64"
+speechbrain==1.0.3
+hyperpyyaml
+psutil
+git+https://github.com/wenet-e2e/wespeaker.git

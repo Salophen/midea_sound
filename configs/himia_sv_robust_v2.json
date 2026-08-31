@@ -1,0 +1,22 @@
+{
+  "schema_version": "himia_sv_robust_distance_ucb_v2",
+  "hi_mia_root": "data/raw_public/hi_mia",
+  "source_full_run": "output/public_himia_sv_full_multimic_v1",
+  "output_dir": "output/public_himia_sv_robust_v2",
+  "model_name": "chinese",
+  "device": "cpu",
+  "protocols": ["trials_mic", "trials_1m"],
+  "mics": [
+    "00", "01", "02", "03", "04", "05", "06", "07",
+    "08", "09", "10", "11", "12", "13", "14", "15"
+  ],
+  "test_points": ["2", "5", "6"],
+  "dev_tests_per_speaker_per_point": 24,
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "workers": 8,
+  "shard_size": 2048,
+  "seed_cache_globs": [
+    "output/public_himia_sv_full_multimic_v1/embedding_shards/*.npz"
+  ]
+}

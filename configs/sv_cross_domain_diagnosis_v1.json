@@ -1,0 +1,39 @@
+{
+  "schema_version": "sv_cross_domain_diagnosis_v1",
+  "external_scores": "output/magicdata_sv_external_eval_v1/scores.csv",
+  "external_summary": "output/magicdata_sv_external_eval_v1/summary.json",
+  "conditions_manifest": "data/manifests/magicdata_sv_conditions_v1.csv",
+  "domain_manifest": "data/manifests/magicdata_sv_domain_conditions_v1.csv",
+  "magicdata_manifest": "data/manifests/magicdata_manifest.csv",
+  "rirs_manifest": "data/manifests/rirs_manifest.csv",
+  "embedding_shards": "output/magicdata_sv_external_eval_v1/embedding_shards",
+  "output_dir": "output/sv_cross_domain_diagnosis_v1",
+  "model_name": "chinese",
+  "device": "cpu",
+  "window_seconds": 1.5,
+  "window_hop_seconds": 0.75,
+  "minimum_window_seconds": 0.5,
+  "minimum_window_vad_coverage": 0.3,
+  "top_k": 3,
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "calibration_split": "public_train",
+  "selection_split": "public_validation",
+  "audit_split": "public_test",
+  "conditions": [
+    "clean",
+    "noise_10db",
+    "noise_5db",
+    "real_rir",
+    "real_rir_noise_5db",
+    "simulated_rir"
+  ],
+  "policy": {
+    "speaker_encoder_frozen": true,
+    "external_labels_already_observed": true,
+    "diagnosis_only_not_promotion": true,
+    "fresh_holdout_used": false,
+    "datasetA_used": false
+  }
+}

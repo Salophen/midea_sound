@@ -1,0 +1,16 @@
+{
+  "schema_version": "magicdata_sv_domain_adapt_v1",
+  "magicdata_manifest": "data/manifests/magicdata_manifest.csv",
+  "base_pairs_manifest": "data/manifests/magicdata_sv_pairs_v1.csv",
+  "base_conditions_manifest": "data/manifests/magicdata_sv_conditions_v1.csv",
+  "domain_conditions_manifest": "data/manifests/magicdata_sv_domain_conditions_v1.csv",
+  "source_embedding_shards": "output/magicdata_sv_external_eval_v1/embedding_shards",
+  "output_dir": "output/magicdata_sv_domain_adapt_v1",
+  "cohort_top_k": 10,
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "selection_split": "public_validation",
+  "calibration_split": "public_train",
+  "audit_split": "public_test"
+}

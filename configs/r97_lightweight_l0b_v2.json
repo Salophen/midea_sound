@@ -1,0 +1,33 @@
+{
+  "schema_version": "r97_lightweight_l0b_v1",
+  "run_id": "r97_lightweight_l0b_oof_v2",
+  "seed": 20260831,
+  "policy": {
+    "network_downloads": "forbidden",
+    "dataset_a_b_usage": "evaluation_only",
+    "sealed_validation_usage": "forbidden",
+    "old_pilot_usage": "development_only",
+    "blind_holdout_opens": 1
+  },
+  "development": {
+    "selection_protocol": "leave_one_original_split_out",
+    "selection_groups": ["train", "valid", "test"],
+    "final_refit_splits": ["train", "valid", "test"],
+    "backends": ["seaco", "firered", "nano"],
+    "max_span_chars": 2,
+    "candidate_cap": 512
+  },
+  "search": {
+    "min_support": [1, 2, 3, 4],
+    "context_min_support": [1, 2, 3],
+    "max_edits": [1, 2]
+  },
+  "blind_holdout": {
+    "row_count": 80,
+    "oracle_saved_chars_min": 8,
+    "relative_cer_reduction_min": 0.075,
+    "improved_rows_min": 7,
+    "bootstrap_p05_min_exclusive": 0,
+    "empty_candidate_count_max": 0
+  }
+}

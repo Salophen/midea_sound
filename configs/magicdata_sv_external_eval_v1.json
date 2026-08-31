@@ -1,0 +1,18 @@
+{
+  "schema_version": "magicdata_sv_external_eval_v1",
+  "conditions_manifest": "data/manifests/magicdata_sv_conditions_v1.csv",
+  "holdout_summary": "data/manifests/magicdata_sv_holdout_v1.json",
+  "materialization_summary": "output/magicdata_sv_conditions_materialized_v1/summary.json",
+  "locked_gate": "output/himia_metadata_free_cv_v1/locked_gate.json",
+  "gate_selection_summary": "output/himia_metadata_free_cv_v1/summary.json",
+  "output_dir": "output/magicdata_sv_external_eval_v1",
+  "model_name": "chinese",
+  "device": "cpu",
+  "workers": 8,
+  "shard_size": 512,
+  "acceptance": {
+    "confident_far_max": 0.01,
+    "confident_frr_max": 0.01,
+    "decided_coverage_min": 0.65
+  }
+}
