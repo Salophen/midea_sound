@@ -1,0 +1,46 @@
+{
+  "schema_version": "sv_grouped_consistency_dev_v1",
+  "source_features": "output/sv_cross_domain_diagnosis_v1/domain_features.csv",
+  "enrollment_manifest": "output/sv_generalization_dev_v1/enrollment_manifest.csv",
+  "embedding_shards": [
+    "output/magicdata_sv_external_eval_v1/embedding_shards",
+    "output/sv_generalization_dev_v1/enrollment_embedding_shards"
+  ],
+  "output_dir": "output/sv_grouped_consistency_dev_v1",
+  "selection_split": "public_train",
+  "audit_split": "public_validation",
+  "forbidden_splits": ["public_test"],
+  "forbidden_path_fragments": ["alimeeting", "dataset/datasetA"],
+  "fold_count": 3,
+  "fold_salt": "sv_grouped_consistency_dev_v1_speaker_oof_20260901",
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "conditions": [
+    "clean",
+    "noise_10db",
+    "noise_5db",
+    "real_rir",
+    "real_rir_noise_5db",
+    "simulated_rir"
+  ],
+  "score_candidates": [
+    "frozen5_centroid",
+    "diverse5_centroid",
+    "diverse5_individual_median",
+    "frozen5_diverse5_median_fusion"
+  ],
+  "threshold_policies": ["global", "snr2"],
+  "policy": {
+    "development_only": true,
+    "speaker_grouped_oof": true,
+    "source_variants_kept_together": true,
+    "public_test_read_allowed": false,
+    "alimeeting_read_allowed": false,
+    "fresh_holdout_used": false,
+    "speaker_encoder_frozen": true,
+    "datasetA_used": false,
+    "main_inference_modified": false,
+    "secondary_resolver_unlock_allowed": false
+  }
+}

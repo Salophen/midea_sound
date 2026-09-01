@@ -1,0 +1,68 @@
+{
+  "schema_version": "alimeeting_fresh_holdout_v1",
+  "raw_root": "data/raw_public/alimeeting_v1",
+  "requested_but_absent_root": "data/fresh_holdout_raw/alimeeting_v1",
+  "manifest_dir": "data/manifests/alimeeting_fresh_holdout_v1",
+  "output_dir": "output/alimeeting_fresh_holdout_v1",
+  "minimum_segment_duration_seconds": 1.5,
+  "maximum_overlap_ratio": 0.0,
+  "overlap_guard_seconds": 0.1,
+  "minimum_rms_dbfs": -60.0,
+  "owner_count": 10,
+  "enrollment_segments_per_owner": 5,
+  "target_segments_per_owner": 20,
+  "impostor_segments_per_speaker": 10,
+  "minimum_impostor_segments_per_speaker": 5,
+  "channel_policy": {
+    "channels": [0, 1, 2, 3, 4, 5, 6, 7],
+    "selection_uses_scores": false,
+    "locked_primary_report": "all_channels_micro_average",
+    "required_breakdown": "each_channel",
+    "correlation_note": "channels of one source segment are synchronous and must share one source_group_id"
+  },
+  "selection_salt": "alimeeting_fresh_holdout_v1_model_independent_20260901",
+  "model": {
+    "name": "chinese",
+    "encoder": "WeSpeaker CN-Celeb ResNet34",
+    "checkpoint": "/Users/salophen/.wespeaker/chinese/avg_model.pt",
+    "model_config": "/Users/salophen/.wespeaker/chinese/config.yaml",
+    "vad_enabled": false,
+    "sample_rate": 16000,
+    "preprocessing": "one far-field channel at a time; 80-bin fbank; 25 ms frame; 10 ms shift; hamming; per-utterance CMN",
+    "embedding_normalization": "L2 per segment",
+    "enrollment_aggregation": "mean of five normalized embeddings then L2 normalization",
+    "score_normalization": "raw cosine"
+  },
+  "systems": {
+    "CURRENT_OFFICIAL_GATE": {
+      "locked_gate": "output/himia_metadata_free_cv_v1/locked_gate.json",
+      "threshold_policy": "frozen observable-audio-quality conditioned dual thresholds",
+      "selection_source": "HI-MIA metadata-free speaker-disjoint development CV"
+    },
+    "diverse5_mean_raw": {
+      "locked_candidate": "output/sv_generalization_dev_v1/locked_candidate.json",
+      "limitation": "AliMeeting Eval has no demonstrated cross-session enrollment diversity; use five model-independent non-overlapping near-field segments"
+    }
+  },
+  "acceptance": {
+    "confident_far_max": 0.01,
+    "confident_frr_max": 0.01,
+    "decided_coverage_min": 0.65
+  },
+  "decision_policy": {
+    "PASS": "overall, every far-field channel, and every meeting pass all frozen acceptance gates",
+    "PARTIAL_PASS": "overall passes all frozen acceptance gates but at least one channel or meeting fails",
+    "FAIL": "overall fails at least one frozen acceptance gate",
+    "subgroup_thresholds_may_be_changed": false
+  },
+  "policy": {
+    "pre_evaluation_only": true,
+    "performance_scoring_forbidden": true,
+    "model_independent_selection": true,
+    "raw_data_mutation_allowed": false,
+    "datasetA_used": false,
+    "main_inference_modified": false,
+    "fresh_holdout_calibration_allowed": false,
+    "channel_selection_after_results_allowed": false
+  }
+}

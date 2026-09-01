@@ -1,0 +1,51 @@
+{
+  "schema_version": "sv_expanded_public_dev_v1",
+  "output_dir": "output/sv_expanded_public_dev_v1",
+  "manifest_path": "data/manifests/sv_expanded_public_dev_v1.csv",
+  "himia": {
+    "audio_root": "data/raw_public/hi_mia/dev/SPEECHDATA/wav",
+    "embedding_shards": [
+      "output/public_himia_sv_robust_v2/dev_embedding_shards",
+      "output/himia_metadata_free_cv_v1/extra_enrollment_shards"
+    ],
+    "selection_salt": "himia_metadata_free_cv_v1_speaker_disjoint",
+    "mics": ["04", "15"],
+    "points": ["2", "5", "6"],
+    "source_groups_per_speaker_point": 4,
+    "enrollment_count": 5
+  },
+  "magicdata": {
+    "features": "output/sv_cross_domain_diagnosis_v1/domain_features.csv",
+    "enrollment_manifest": "output/sv_generalization_dev_v1/enrollment_manifest.csv",
+    "embedding_shards": [
+      "output/magicdata_sv_external_eval_v1/embedding_shards",
+      "output/sv_generalization_dev_v1/enrollment_embedding_shards"
+    ],
+    "selection_split": "public_train"
+  },
+  "hard_negatives_per_source": 5,
+  "fold_count": 5,
+  "fold_salt": "sv_expanded_public_dev_v1_strict_speaker_oof_20260901",
+  "score_candidates": [
+    "centroid_raw",
+    "individual_median",
+    "centroid_median_fusion"
+  ],
+  "threshold_policies": ["global", "snr2", "short_snr4"],
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "policy": {
+    "development_only": true,
+    "himia_dev_only": true,
+    "magicdata_public_train_only": true,
+    "hard_negative_selection_development_only": true,
+    "public_test_read_allowed": false,
+    "alimeeting_read_allowed": false,
+    "datasetA_used": false,
+    "speaker_encoder_frozen": true,
+    "new_embedding_extraction_allowed": false,
+    "main_inference_modified": false,
+    "secondary_resolver_unlock_allowed": false
+  }
+}

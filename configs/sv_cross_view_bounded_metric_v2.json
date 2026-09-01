@@ -1,0 +1,43 @@
+{
+  "schema_version": "sv_cross_view_bounded_metric_v2",
+  "candidate_name": "bounded_low_rank8_cross_view_metric_v2",
+  "source_config": "configs/sv_expanded_public_dev_v1.json",
+  "balanced_trial_manifest": "data/manifests/sv_metric_training_v1.csv",
+  "cross_view_manifest": "data/manifests/sv_cross_view_training_v1.csv",
+  "cross_view_manifest_report": "output/sv_cross_view_metric_v1/cross_view_manifest_report.json",
+  "cross_view_manifest_validation": "output/sv_cross_view_metric_v1/cross_view_manifest_validation.json",
+  "output_dir": "output/sv_cross_view_bounded_metric_v2",
+  "projection": {
+    "type": "bounded_identity_plus_low_rank_residual",
+    "rank": 8,
+    "bounded_residual_scale": 0.05,
+    "epochs": 80,
+    "learning_rate": 0.01,
+    "score_scale": 16.0,
+    "triplet_margin": 0.05,
+    "consistency_weight": 0.5,
+    "identity_regularization": 0.0,
+    "random_seed": 20260903
+  },
+  "score": "projected_centroid_median_fusion",
+  "threshold_policy": "snr2",
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "policy": {
+    "development_only": true,
+    "single_preregistered_candidate": true,
+    "speaker_encoder_frozen": true,
+    "existing_embeddings_only": true,
+    "cross_view_groups_required": true,
+    "speaker_disjoint_oof_required": true,
+    "bounded_embedding_displacement_required": true,
+    "hyperparameter_sweep_allowed": false,
+    "alimeeting_read_allowed": false,
+    "magicdata_public_test_read_allowed": false,
+    "datasetA_used": false,
+    "fresh_holdout_used": false,
+    "main_inference_modified": false,
+    "secondary_resolver_unlock_allowed": false
+  }
+}

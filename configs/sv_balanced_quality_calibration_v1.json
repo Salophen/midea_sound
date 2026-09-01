@@ -1,0 +1,43 @@
+{
+  "schema_version": "sv_balanced_quality_calibration_v1",
+  "source_config": "configs/sv_expanded_public_dev_v1.json",
+  "training_manifest": "data/manifests/sv_metric_training_v1.csv",
+  "training_manifest_report": "output/sv_expanded_public_dev_v1/training_manifest_report.json",
+  "training_manifest_validation": "output/sv_expanded_public_dev_v1/training_manifest_validation.json",
+  "output_dir": "output/sv_balanced_quality_calibration_v1",
+  "features": [
+    "centroid_similarity",
+    "individual_median",
+    "individual_p25",
+    "individual_max",
+    "individual_std",
+    "individual_range",
+    "enrollment_pair_mean",
+    "enrollment_pair_min",
+    "log_speech_duration",
+    "snr_proxy_db"
+  ],
+  "classifier": {
+    "type": "logistic_regression",
+    "C": 1.0,
+    "solver": "lbfgs",
+    "max_iter": 2000,
+    "random_state": 20260901
+  },
+  "max_confident_error": 0.01,
+  "confidence": 0.95,
+  "minimum_decided_coverage": 0.65,
+  "policy": {
+    "development_only": true,
+    "single_preregistered_candidate": true,
+    "balanced_sample_weight_required": true,
+    "speaker_encoder_frozen": true,
+    "new_embedding_extraction_allowed": false,
+    "alimeeting_read_allowed": false,
+    "magicdata_public_test_read_allowed": false,
+    "datasetA_used": false,
+    "fresh_holdout_used": false,
+    "main_inference_modified": false,
+    "secondary_resolver_unlock_allowed": false
+  }
+}
